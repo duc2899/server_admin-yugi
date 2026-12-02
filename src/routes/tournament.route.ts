@@ -1,10 +1,22 @@
 import router from "express";
-import { getAllTournamentController, getTournamentDetailController } from "../controllers/tournament.controller";
+import { createTournamentController, getAllTournamentController, getTournamentDetailController } from "../controllers/tournament.controller";
+import { clearCacheAfterSuccess } from "../middlewares/clearCacheAfter.middleware";
+import roleMiddleware from "../middlewares/roleMiddleware";
+import { RoleAccount } from "../models/accountAdmin";
 import authMiddleware from "../middlewares/auth.middleware";
 import { cacheMiddleware } from "../middlewares/cache.middleware";
 import { withDataEnv } from "../middlewares/withDataEnv";
 
 const tournamentRoute = router.Router();
+
+tournamentRoute.post(
+    "/",
+    authMiddleware,
+    withDataEnv,
+    roleMiddleware(RoleAccount.ADMIN),
+    clearCacheAfterSuccess("tournaments"),
+    createTournamentController
+);
 
 /**
  * @swagger

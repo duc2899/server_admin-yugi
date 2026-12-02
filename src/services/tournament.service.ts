@@ -1,7 +1,17 @@
+import axios from "axios";
 import { Model } from "mongoose";
 import { ITournament } from "../models/tournament";
 import { GetTournamentOptions, GetTournamentDetail } from "../types/tournament";
+import { DataEnv } from "../types/common";
+import { STATUS_CODES } from "../constants/status-codes";
 import throwError from "../utils/throwError";
+
+// Lobby HTTP (servlet port), not the socket.io port. Create must hit this process:
+// its Mongo DB is yugi_dev or yugi. The admin UI list already follows x-data-env.
+const lobbyHttp = (dataEnv: DataEnv) =>
+    dataEnv === "dev"
+        ? process.env.LOBBY_HTTP_DEV || "http://128.199.130.222:8611"
+        : process.env.LOBBY_HTTP_LIVE || "http://128.199.130.222:8511";
 
 const getAllTournamentsService = async (Tournament: Model<ITournament>, options: GetTournamentOptions) => {
     const { page = 1, limit = 10, name, type, status } = options;
@@ -154,4 +164,24 @@ const getTournamentDetailService = async (Tournament: Model<ITournament>, { id }
     return tournament;
 }
 
-export { getAllTournamentsService, getTournamentDetailService };
+const createTournamentOnLobby = async (dataEnv: DataEnv, body: unknown) => {
+    const url = `${lobbyHttp(dataEnv)}/test-tournament/createTournament`;
+    let response;
+    try {
+        response = await axios.post(url, body, {
+            headers: { "Content-Type": "application/json" },
+            timeout: 20000,
+            validateStatus: () => true,
+        });
+    } catch (err) {
+        throwError(`Lobby ${dataEnv} unreachable`, STATUS_CODES.BAD_GATEWAY);
+    }
+    const data = response?.data;
+    if (!response || response.status >= 400 || data?.error) {
+        const message = data?.error || data?.message || "Create tournament failed";
+        throwError(String(message), STATUS_CODES.BAD_REQUEST);
+    }
+    return data;
+};
+
+export { getAllTournamentsService, getTournamentDetailService, createTournamentOnLobby };

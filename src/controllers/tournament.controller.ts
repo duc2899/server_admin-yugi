@@ -1,6 +1,6 @@
 import type { Response, NextFunction, Request } from 'express';
 
-import { getAllTournamentsService, getTournamentDetailService } from '../services/tournament.service';
+import { createTournamentOnLobby, getAllTournamentsService, getTournamentDetailService } from '../services/tournament.service';
 import { getTournamentSchema, getTournamentDetail } from '../schemas/tournamentSchema';
 import { ApiResponse } from '../utils/api-response';
 
@@ -25,4 +25,13 @@ const getTournamentDetailController = async (req: Request, res: Response, next: 
     }
 };
 
-export { getAllTournamentController, getTournamentDetailController };
+const createTournamentController = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const data = await createTournamentOnLobby(req.dataEnv, req.body);
+        return ApiResponse.ok(res, "Tournament created", data);
+    } catch (error) {
+        next(error);
+    }
+};
+
+export { getAllTournamentController, getTournamentDetailController, createTournamentController };
