@@ -85,6 +85,21 @@ const getTournamentDetailService = async (Tournament: Model<ITournament>, { id }
                 type: 1,
                 updatedTime: 1,
                 winPlayerId: 1,
+                schemaVersion: 1,
+                phase: 1,
+                prizes: 1,
+                thirdPlaceMode: 1,
+                finalMode: 1,
+                finalScheduledTime: 1,
+                bettingEnabled: 1,
+                betMultiplier: 1,
+                betMin: 1,
+                betMax: 1,
+                checkInSeconds: 1,
+                useGlobalBanish: 1,
+                registrationStart: 1,
+                registrationEnd: 1,
+                bracketMatches: 1,
 
                 registers: {
                     $map: {

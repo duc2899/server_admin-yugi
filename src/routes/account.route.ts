@@ -1,6 +1,6 @@
 import router from "express";
 import authMiddleware from "../middlewares/auth.middleware";
-import { fetchAllAccounts } from "../controllers/account.controller";
+import { fetchAllAccounts, setTournamentHostController } from "../controllers/account.controller";
 import roleMiddleware from "../middlewares/roleMiddleware";
 import { RoleAccount } from "../models/accountAdmin";
 import { cacheMiddleware } from "../middlewares/cache.middleware";
@@ -56,6 +56,14 @@ accountRoute.get(
         skipAuth: true,
     }),
     fetchAllAccounts
+);
+
+accountRoute.put(
+    "/:id/tournament-host",
+    authMiddleware,
+    withDataEnv,
+    roleMiddleware(RoleAccount.ADMIN),
+    setTournamentHostController
 );
 
 export default accountRoute;

@@ -16,6 +16,7 @@ export interface IAccount {
     ruby: number;
     tournamentScore: number;
     password: string;
+    canHostTournament?: boolean;
     createdTime: Date;
     updatedTime: Date;
 }
@@ -37,6 +38,7 @@ const AccountSchema: Schema = new Schema<IAccount>(
         ruby: { type: Number, required: true },
         tournamentScore: { type: Number, required: true },
         password: { type: String, required: true },
+        canHostTournament: { type: Boolean, default: false },
         createdTime: { type: Date, required: true, default: Date.now },
         updatedTime: { type: Date, required: true, default: Date.now },
     }

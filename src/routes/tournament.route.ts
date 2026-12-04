@@ -1,5 +1,5 @@
 import router from "express";
-import { createTournamentController, getAllTournamentController, getTournamentDetailController } from "../controllers/tournament.controller";
+import { createTournamentController, getAllTournamentController, getGlobalBanishController, getPrizeConfigController, getTournamentDetailController, saveGlobalBanishController, savePrizeConfigController } from "../controllers/tournament.controller";
 import { clearCacheAfterSuccess } from "../middlewares/clearCacheAfter.middleware";
 import roleMiddleware from "../middlewares/roleMiddleware";
 import { RoleAccount } from "../models/accountAdmin";
@@ -17,6 +17,10 @@ tournamentRoute.post(
     clearCacheAfterSuccess("tournaments"),
     createTournamentController
 );
+tournamentRoute.get("/config/prizes", authMiddleware, withDataEnv, roleMiddleware(RoleAccount.ADMIN, RoleAccount.NORMAL), getPrizeConfigController);
+tournamentRoute.put("/config/prizes", authMiddleware, withDataEnv, roleMiddleware(RoleAccount.ADMIN), savePrizeConfigController);
+tournamentRoute.get("/config/global-banish", authMiddleware, withDataEnv, roleMiddleware(RoleAccount.ADMIN, RoleAccount.NORMAL), getGlobalBanishController);
+tournamentRoute.put("/config/global-banish", authMiddleware, withDataEnv, roleMiddleware(RoleAccount.ADMIN), saveGlobalBanishController);
 
 /**
  * @swagger

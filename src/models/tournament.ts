@@ -29,6 +29,13 @@ export interface ITournament {
     winPlayerId: string | null;
     matchFormat?: string;
     intermissionSeconds?: number;
+    schemaVersion?: number;
+    phase?: string;
+    prizes?: Record<string, number>;
+    thirdPlaceMode?: string;
+    finalMode?: string;
+    bettingEnabled?: boolean;
+    bracketMatches?: unknown[];
 }
 
 const tournamentSchema = new Schema<ITournament>({
@@ -54,6 +61,13 @@ const tournamentSchema = new Schema<ITournament>({
     winPlayerId: { type: String, default: null },
     matchFormat: { type: String, default: "BO1" },
     intermissionSeconds: { type: Number, default: 120 },
+    schemaVersion: { type: Number },
+    phase: { type: String },
+    prizes: { type: Schema.Types.Mixed },
+    thirdPlaceMode: { type: String },
+    finalMode: { type: String },
+    bettingEnabled: { type: Boolean },
+    bracketMatches: { type: [Schema.Types.Mixed], default: [] },
 });
 
 export const Tournament = createMultiDbModel<ITournament>("tournament", tournamentSchema, "tournament");
